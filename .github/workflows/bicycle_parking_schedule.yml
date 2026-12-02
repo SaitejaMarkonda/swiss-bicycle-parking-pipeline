@@ -1,0 +1,42 @@
+
+name: Swiss Bicycle Parking Data Pipeline
+
+on:
+  schedule:
+    - cron: "*/30 * * * *"
+
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  run-pipeline:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run bicycle parking pipeline
+        env:
+          SWISS_CKAN_API_KEY: ${{ secrets.SWISS_CKAN_API_KEY }}
+        run: python pipeline.py
+
+      - name: Upload generated data
+        uses: actions/upload-artifact@v4
+        with:
+          name: swiss-bicycle-parking-data
+          path: |
+            swiss_bicycle_parking.csv
+            swiss_bicycle_parking.db
+          if-no-files-found: error
+          retention-days: 30

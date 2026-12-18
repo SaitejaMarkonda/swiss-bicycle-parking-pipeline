@@ -40,3 +40,15 @@ jobs:
             swiss_bicycle_parking.db
           if-no-files-found: error
           retention-days: 30
+
+      - name: Save database to GitHub repository
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add swiss_bicycle_parking.db swiss_bicycle_parking.csv
+          if ! git diff --cached --quiet; then
+            git commit -m "Update bicycle parking database"
+            git push
+          else
+            echo "No data changes to commit"
+          fi
